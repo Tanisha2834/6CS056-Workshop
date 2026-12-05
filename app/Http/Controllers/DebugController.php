@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Http\Controllers;
+
+class DebugController extends Controller
+{
+    public function index()
+    {
+        $data = [
+            'framework' => 'Laravel',
+            'language' => 'PHP',
+            'database' => 'MySQL',
+        ];
+
+        dd($data);
+    }
+}
