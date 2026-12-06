@@ -1,6 +1,8 @@
 <?php
-
+use App\Http\Controllers\CourseController;
+use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
+Route::resource('courses', CourseController::class);
 
 Route::get('/', function () {
     return view('home');
@@ -21,3 +23,5 @@ Route::get('/contact', function () {
 Route::get('/greet/{name}', function (string $name) {
     return 'Hello, ' . $name . '!';
 });
+
+Route::resource('students', StudentController::class);
