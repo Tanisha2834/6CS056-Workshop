@@ -8,18 +8,61 @@ use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
+    // Display student list page
     public function index()
     {
-        return view('student.list', [
-            'students' => Student::all(),
+        return view('student.list');
+    }
+
+    // Return students as JSON with search and pagination
+    public function data(Request $request)
+    {
+        $search = $request->input('search', '');
+
+        $page = max(1, (int) $request->input('page', 1));
+
+        $perPage = 10;
+
+        $query = Student::query();
+
+        // Search by name, email, or phone
+        if (!empty($search)) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                  ->orWhere('email', 'like', '%' . $search . '%')
+                  ->orWhere('phone', 'like', '%' . $search . '%');
+            });
+        }
+
+        // Get total records
+        $total = $query->count();
+
+        // Calculate total pages
+        $lastPage = max(1, (int) ceil($total / $perPage));
+
+        // Keep page within valid range
+        $page = min($page, $lastPage);
+
+        // Get students for current page
+        $students = $query->latest()
+            ->skip(($page - 1) * $perPage)
+            ->take($perPage)
+            ->get();
+
+        return response()->json([
+            'students' => $students,
+            'current_page' => $page,
+            'last_page' => $lastPage,
         ]);
     }
 
+    // Display create student form
     public function create()
     {
         return view('student.create');
     }
 
+    // Store a new student
     public function store(Request $request)
     {
         $student = Student::create(
@@ -28,10 +71,10 @@ class StudentController extends Controller
 
         return redirect()
             ->route('students.index')
-     
-       ->with('success', "Student {$student->name} created successfully!");
+            ->with('success', "Student {$student->name} created successfully!");
     }
 
+    // Display student details
     public function show(Student $student)
     {
         return view('student.detail', [
@@ -39,6 +82,7 @@ class StudentController extends Controller
         ]);
     }
 
+    // Display edit student form
     public function edit(Student $student)
     {
         return view('student.edit', [
@@ -46,6 +90,7 @@ class StudentController extends Controller
         ]);
     }
 
+    // Update student details
     public function update(Request $request, Student $student)
     {
         $student->update(
@@ -57,6 +102,7 @@ class StudentController extends Controller
             ->with('success', 'Student updated successfully!');
     }
 
+    // Delete a student
     public function destroy(Student $student)
     {
         $student->delete();
@@ -66,20 +112,24 @@ class StudentController extends Controller
             ->with('success', 'Student deleted successfully!');
     }
 
+    // Validation rules
     private function rules(?Student $student = null): array
     {
         return [
             'name' => 'required|string|max:255',
+
             'email' => [
                 'required',
                 'email',
                 'max:255',
                 Rule::unique('students')->ignore($student?->id),
             ],
+
             'phone' => 'required|string|max:20',
+
             'address' => 'nullable|string|max:500',
+
             'date_of_birth' => 'nullable|date',
         ];
     }
 }
-
