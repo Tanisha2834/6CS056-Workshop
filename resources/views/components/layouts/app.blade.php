@@ -11,7 +11,14 @@
 <body>
     <x-navbar />
 
-    <main class="container">
+    <main class="min-h-screen bg-gray-100 p-8">
+    <h1 class="text-3xl font-bold text-blue-600">
+        Tailwind CSS is working!
+    </h1>
+
+    <x-alert />
+    {{ $slot }}
+</main>
         <x-alert />
         {{ $slot }}
     </main>
